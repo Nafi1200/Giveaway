@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire Giveaway Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+        h1, h2 { text-align: center; }
+        form { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        label { display: block; margin: 15px 0 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover { background: #0056b3; }
+        .message { padding: 10px; margin: 15px 0; border-radius: 5px; text-align: center; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .count-display {
+            text-align: center;
+            font-size: 24px;
+            margin: 30px 0;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            border-radius: 10px;
+        }
+        #adminSection { margin-top: 50px; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f0f0f0; }
+        .admin-btn { background: #28a745; margin-bottom: 20px; }
+        .admin-btn:hover { background: #218838; }
+        #showAdminBtn { text-align: center; margin: 30px 0; }
+        #showAdminBtn button { background: #6c757d; width: auto; padding: 10px 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>Free Fire Giveaway Registration</h1>
+
+    <div class="count-display">
+        Total Registered: <span id="fakeCount">0</span>
+    </div>
+
+    <div id="userMessage"></div>
+
+    <form id="registrationForm">
+        <label for="phone">Phone Number:</label>
+        <input type="text" id="phone" required>
+
+        <label for="name">Name:</label>
+        <input type="text" id="name" required>
+
+        <label for="game_id">Game ID:</label>
+        <input type="text" id="game_id" required>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" required>
+
+        <label for="transaction">Transaction Proof (ID or details):</label>
+        <input type="text" id="transaction" required>
+
+        <label for="send_number">Number Sent Money To:</label>
+        <input type="text" id="send_number" required>
+
+        <button type="submit">Submit Registration</button>
+    </form>
+
+    <div id="showAdminBtn">
+        <button type="button" onclick="toggleAdmin()">Admin Login</button>
+    </div>
+
+    <!-- Admin Panel (hidden by default) -->
+    <div id="adminSection">
+        <h2>Admin Panel</h2>
+        <input type="password" id="adminPassword" placeholder="Enter admin password" style="width:70%;">
+        <button onclick="adminLogin()" class="admin-btn">Login</button>
+        <p id="adminError" class="error" style="display:none;"></p>
+
+        <div id="adminContent" style="display:none;">
+            <h3>Update Fake Count (Visible to Users)</h3>
+            <input type="number" id="newFakeCount" value="0" min="0">
+            <button onclick="updateFakeCount()" class="admin-btn">Update Count</button>
+
+            <h3>All Registrations (<span id="realCount">0</span>)</h3>
+            <table id="registrationsTable">
+                <thead>
+                    <tr>
+                        <th>Phone</th>
+                        <th>Name</th>
+                        <th>Game ID</th>
+                        <th>Email</th>
+                        <th>Transaction</th>
+                        <th>Send Number</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = 'N@fiulbassi123';
+        let registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+        let fakeCount = parseInt(localStorage.getItem('fakeCount')) || 0;
+
+        // Update displayed fake count
+        document.getElementById('fakeCount').textContent = fakeCount;
+
+        // Load registrations table (admin only)
+        function loadTable() {
+            const tbody = document.querySelector('#registrationsTable tbody');
+            tbody.innerHTML = '';
+            registrations.forEach(reg => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${reg.phone}</td>
+                    <td>${reg.name}</td>
+                    <td>${reg.game_id}</td>
+                    <td>${reg.email}</td>
+                    <td>${reg.transaction}</td>
+                    <td>${reg.send_number}</td>
+                    <td>${reg.timestamp}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('realCount').textContent = registrations.length;
+        }
+
+        // User registration
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const newReg = {
+                phone: document.getElementById('phone').value.trim(),
+                name: document.getElementById('name').value.trim(),
+                game_id: document.getElementById('game_id').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                transaction: document.getElementById('transaction').value.trim(),
+                send_number: document.getElementById('send_number').value.trim(),
+                timestamp: new Date().toLocaleString()
+            };
+
+            registrations.push(newReg);
+            localStorage.setItem('registrations', JSON.stringify(registrations));
+
+            showMessage('Registration submitted successfully!', 'success');
+            this.reset();
+        });
+
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('userMessage');
+            msgDiv.textContent = text;
+            msgDiv.className = 'message ' + type;
+            msgDiv.style.display = 'block';
+            setTimeout(() => { msgDiv.style.display = 'none'; }, 5000);
+        }
+
+        // Admin functions
+        function toggleAdmin() {
+            document.getElementById('adminSection').style.display = 'block';
+        }
+
+        function adminLogin() {
+            const input = document.getElementById('adminPassword').value;
+            const error = document.getElementById('adminError');
+            if (input === ADMIN_PASSWORD) {
+                document.getElementById('adminContent').style.display = 'block';
+                error.style.display = 'none';
+                document.getElementById('newFakeCount').value = fakeCount;
+                loadTable();
+            } else {
+                error.textContent = 'Incorrect password!';
+                error.style.display = 'block';
+            }
+        }
+
+        function updateFakeCount() {
+            fakeCount = parseInt(document.getElementById('newFakeCount').value) || 0;
+            localStorage.setItem('fakeCount', fakeCount);
+            document.getElementById('fakeCount').textContent = fakeCount;
+            showMessage('Fake count updated!', 'success');
+        }
+    </script>
+
+</body>
+</html>
